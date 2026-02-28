@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Latein → Deutsch Übersetzer</title>
+<style>
+body {
+  font-family: 'Georgia', serif;
+  background-color: #fdf6e3;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(200,180,150,0.1),
+    rgba(200,180,150,0.1) 10px,
+    transparent 10px,
+    transparent 20px
+  );
+  text-align: center;
+  margin: 0;
+  padding-top: 60px;
+}
+
+.box {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.95);
+  padding: 50px 60px;
+  border-radius: 20px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  max-width: 900px;
+}
+
+input {
+  padding: 15px;
+  font-size: 20px;
+  border-radius: 12px;
+  border: 2px solid #bbb;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 10px;
+}
+
+button {
+  margin-top: 20px;
+  padding: 15px 30px;
+  border-radius: 12px;
+  border: none;
+  background: #3498db;
+  color: white;
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+button:hover {
+  background: #2980b9;
+  transform: scale(1.05);
+}
+
+#result {
+  margin-top: 25px;
+  font-size: 22px;
+  font-weight: bold;
+  min-height: 30px;
+  text-align: left;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+
+.correctWord { color: black; font-weight: bold; }
+.correctTranslation { color: green; }
+.wrong { color: red; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<h1>Latein → Deutsch Übersetzer</h1>
+
+<div class="box">
+  <label for="text">Lateinisches Wort oder Satz:</label>
+  <input id="text" placeholder="z.B. puella oder gratiam habere">
+  <br>
+  <button onclick="uebersetzen()">Übersetzen</button>
+  <p id="result"></p>
+</div>
+
+<script>
+const woerterbuch = {
+  "puella":"das Mädchen",
+  "serva":"die Sklavin",
+  "silva":"der Wald",
+  "via":"der Weg",
+  "villa":"das Haus",
+  "avus":"der Großvater",
+  "campus":"das Feld",
+  "equus":"das Pferd",
+  "murus":"die Mauer",
+  "servus":"der Sklave",
+  "vicus":"das Dorf",
+  "et":"und",
+  "familia":"die Familie",
+  "esse":"sein",
+  "est":"er/sie/es ist",
+  "sunt":"sie sind",
+  "amica":"die Freundin",
+  "ridere":"lachen",
+  "non":"nicht",
+  "cur":"warum",
+  "parere":"gehorchen",
+  "monere":"mahnen",
+  "debere":"müssen",
+  "quid":"was",
+  "timere":"fürchten",
+  "oculus":"das Auge",
+  "dolere":"schmerzen",
+  "nunc":"nun",
+  "tacere":"schweigen",
+  "hic":"hier",
+  "dominus":"der Herr",
+  "ibi":"dort",
+  "sedere":"sitzen",
+  "sed":"aber",
+  "respondere":"antworten",
+  "augere":"vergrößern",
+  "nam":"denn",
+  "tamen":"dennoch",
+  "adhuc":"bis jetzt",
+  "neque":"und nicht",
+  "quis":"wer",
+  "docere":"lehren",
+  "lingua":"die Sprache",
+  "gaudere":"sich freuen",
+  "amicus":"der Freund",
+  "bene":"gut",
+  "studere":"sich bemühen, studieren",
+  "tabula":"die Tafel",
+  "tenere":"halten",
+  "praebere":"geben",
+  "iam":"schon",
+  "primo":"zuerst",
+  "tum":"dann",
+  "recte":"richtig",
+  "non iam":"nicht mehr",
+  "saepe":"oft",
+  "numquam":"niemals",
+  "sic":"so",
+  "semper":"immer",
+  "sonus":"der Ton",
+  "terrere":"erschrecken",
+  "latere":"verborgen sein",
+  "subito":"plötzlich",
+  "gladius":"das Schwert",
+  "sceleratus":"der Verbrecher",
+  "flere":"weinen",
+  "placere":"gefallen",
+  "torquere":"drehen",
+  "tantum":"nur",
+  "cui":"wem?",
+  "statim":"sofort",
+  "etiam":"auch",
+  "iterum":"wiederum",
+  "itaque":"deshalb",
+  "cibus":"die Nahrung",
+  "habere":"haben",
+  "aqua":"das Wasser",
+  "complere":"auffüllen",
+  "copia":"der Vorrat",
+  "ventus":"der Wind",
+  "delere":"zerstören",
+  "populus":"das Volk",
+  "deus":"der Gott",
+  "natura":"die Natur",
+  "fluvius":"der Fluss",
+  "profecto":"sicherlich",
+  "gratia":"der Dank",
+  "gratiam habere":"dankbar sein",
+  "valere":"stark sein",
+  "vale":"leb wohl!",
+  "valete":"lebt wohl!",
+  "diu":"lange (Zeit)",
+  "lacrima":"die Träne",
+  "videre":"sehen",
+  "movere":"bewegen",
+  "mox":"bald",
+  "tandem":"endlich",
+  "insula":"die Insel",
+  "roma":"Rom",
+  "turba":"die (Menschen)-Menge",
+  "toga":"die Toga",
+  "tunica":"die Tunika",
+  "filia":"die Tochter",
+  "laetitia":"die Freude",
+  "amare":"lieben",
+  "libenter":"gerne",
+  "domina":"die Herrin",
+  "rogare":"fragen",
+  "laborare":"arbeiten",
+  "parare":"(vor)bereiten",
+  "vocare":"rufen",
+  "ubi":"wo?",
+  "properare":"eilen",
+  "cena":"das Essen",
+  "intrare":"eintreten",
+  "mensa":"der (Ess)-Tisch",
+  "ornare":"schmücken",
+  "delectare":"erfreuen",
+  "portare":"bringen",
+  "laudare":"loben"
+};
+
+function uebersetzen() {
+  let eingabe = document.getElementById("text").value.toLowerCase().trim().replace(/[!?]/g,"");
+  let ausgabe = document.getElementById("result");
+  if(eingabe === "") {
+    ausgabe.innerHTML = "Bitte ein Wort oder einen Satz eingeben!";
+    return;
+  }
+
+  let woerter = eingabe.split(/\s+/);
+  let ergebnisLatein = woerter.join(" "); // alle Wörter zusammen
+  let ergebnisDeutsch = "";
+  let i = 0;
+
+  while(i < woerter.length) {
+    let found = false;
+
+    // 3-Wort-Phrase
+    if(i+2 < woerter.length){
+      let phrase3 = woerter[i]+" "+woerter[i+1]+" "+woerter[i+2];
+      if(woerterbuch[phrase3]){
+        ergebnisDeutsch += `<span class="correctTranslation">${woerterbuch[phrase3]}</span> `;
+        i += 3;
+        found = true;
+        continue;
+      }
+    }
+
+    // 2-Wort-Phrase
+    if(!found && i+1 < woerter.length){
+      let phrase2 = woerter[i]+" "+woerter[i+1];
+      if(woerterbuch[phrase2]){
+        ergebnisDeutsch += `<span class="correctTranslation">${woerterbuch[phrase2]}</span> `;
+        i += 2;
+        found = true;
+        continue;
+      }
+    }
+
+    // Einzelwort
+    if(!found){
+      let wort = woerter[i];
+      if(woerterbuch[wort]){
+        ergebnisDeutsch += `<span class="correctTranslation">${woerterbuch[wort]}</span> `;
+      }else{
+        ergebnisDeutsch += `<span class="wrong">❌</span> `;
+      }
+      i++;
+    }
+  }
+
+  ausgabe.innerHTML = `(<span class="correctWord">${ergebnisLatein}</span>) ${ergebnisDeutsch.trim()}`;
+}
+
+document.getElementById("text").addEventListener("keydown", function(event){
+  if(event.key === "Enter"){
+    uebersetzen();
+  }
+});
+</script>
+
+</body>
+</html>
